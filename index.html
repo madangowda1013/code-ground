@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Money Manager - Manage Your Finances</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="ai-assistant.css">
     <!-- Chart.js for analytics -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- jsPDF for PDF export -->
@@ -106,6 +107,10 @@
                 <button class="nav-item" data-page="tips">
                     <span class="icon">💡</span>
                     <span class="label">Financial Tips</span>
+                </button>
+                <button class="nav-item" data-page="ai-assistant">
+                    <span class="icon">🤖</span>
+                    <span class="label">AI Assistant</span>
                 </button>
             </nav>
 
@@ -353,8 +358,160 @@
                         </div>
                     </div>
                 </section>
+                <!-- AI Assistant Page -->
+                <section id="ai-assistant" class="page">
+                    <div class="ai-shell" id="aiShell">
+                        <!-- AI Left Sidebar -->
+                        <aside class="ai-sidebar" id="aiSidebar" aria-label="Conversation history">
+                            <div class="ai-sidebar-header">
+                                <div class="ai-brand">
+                                    <span class="ai-brand-badge">🤖</span>
+                                    <div>
+                                        <div class="ai-brand-title">Money Manager AI</div>
+                                        <div class="ai-brand-sub">Smart Financial Assistant</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="ai-icon-btn ai-mobile-close" id="aiSidebarClose" title="Close history">✕</button>
+                            </div>
+
+                            <button type="button" class="btn btn-primary ai-new-chat-btn" id="aiNewChatBtn">
+                                <span>＋</span> New Chat
+                            </button>
+
+                            <div class="ai-search-wrap">
+                                <input type="search" id="aiSearchInput" class="ai-search-input" placeholder="Search conversations..." aria-label="Search conversations">
+                            </div>
+
+                            <div class="ai-history-section">
+                                <div class="ai-history-label">Recent Conversations</div>
+                                <div class="ai-history-list" id="aiHistoryList">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+
+                            <div class="ai-sidebar-footer">
+                                <button type="button" class="ai-footer-btn" id="aiClearHistoryBtn" title="Clear all conversations">
+                                    <span>🗑️</span> Clear History
+                                </button>
+                                <button type="button" class="ai-footer-btn" id="aiSettingsBtn" title="Assistant settings">
+                                    <span>⚙️</span> Settings
+                                </button>
+                            </div>
+                        </aside>
+
+                        <div class="ai-sidebar-backdrop" id="aiSidebarBackdrop"></div>
+
+                        <!-- Main Chat Area -->
+                        <div class="ai-main">
+                            <header class="ai-chat-header">
+                                <div class="ai-chat-header-left">
+                                    <button type="button" class="ai-icon-btn ai-history-toggle" id="aiSidebarToggle" title="Toggle conversation history">☰</button>
+                                    <div>
+                                        <h2 class="ai-header-title">Your Personal Financial Assistant</h2>
+                                        <p class="ai-header-subtitle">Understand your money. Improve your financial decisions.</p>
+                                    </div>
+                                </div>
+                                <div class="ai-header-actions">
+                                    <span class="ai-status-pill" id="aiStatusPill">Ready</span>
+                                </div>
+                            </header>
+
+                            <!-- Error Banner -->
+                            <div class="ai-error-banner hidden" id="aiErrorBanner" role="alert">
+                                <span class="ai-error-icon">⚠️</span>
+                                <span class="ai-error-text" id="aiErrorText"></span>
+                                <button type="button" class="ai-icon-btn" id="aiErrorDismiss" title="Dismiss error">✕</button>
+                            </div>
+
+                            <!-- Messages & Welcome Container -->
+                            <div class="ai-messages-viewport" id="aiMessagesViewport">
+                                <!-- Welcome Screen -->
+                                <div class="ai-welcome" id="aiWelcomeScreen">
+                                    <div class="ai-welcome-avatar">🤖</div>
+                                    <h3 class="ai-welcome-heading">Hello! How can I help you manage your money today?</h3>
+                                    <p class="ai-welcome-desc">Ask about budgeting, savings strategies, or let me analyse your real income, expenses, and spending categories.</p>
+
+                                    <div class="ai-suggestions-grid">
+                                        <button type="button" class="ai-suggestion-card" data-prompt="Show me where my money goes." data-mode="analyse">
+                                            <span class="ai-suggestion-icon">📊</span>
+                                            <span class="ai-suggestion-title">Analyse My Spending</span>
+                                            <span class="ai-suggestion-sub">"Show me where my money goes."</span>
+                                        </button>
+                                        <button type="button" class="ai-suggestion-card" data-prompt="Help me create a monthly budget." data-mode="analyse">
+                                            <span class="ai-suggestion-icon">📈</span>
+                                            <span class="ai-suggestion-title">Monthly Budget</span>
+                                            <span class="ai-suggestion-sub">"Help me create a monthly budget."</span>
+                                        </button>
+                                        <button type="button" class="ai-suggestion-card" data-prompt="How can I save more money?" data-mode="analyse">
+                                            <span class="ai-suggestion-icon">💰</span>
+                                            <span class="ai-suggestion-title">Savings Planner</span>
+                                            <span class="ai-suggestion-sub">"How can I save more money?"</span>
+                                        </button>
+                                        <button type="button" class="ai-suggestion-card" data-prompt="Give me insights about my finances." data-mode="analyse">
+                                            <span class="ai-suggestion-icon">💡</span>
+                                            <span class="ai-suggestion-title">Financial Insights</span>
+                                            <span class="ai-suggestion-sub">"Give me insights about my finances."</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Active Chat Messages -->
+                                <div class="ai-messages-list hidden" id="aiMessagesList"></div>
+                            </div>
+
+                            <!-- Bottom Input Area -->
+                            <div class="ai-input-dock">
+                                <form class="ai-input-form" id="aiChatForm">
+                                    <div class="ai-input-box">
+                                        <textarea
+                                            id="aiMessageInput"
+                                            class="ai-textarea"
+                                            rows="1"
+                                            maxlength="2000"
+                                            placeholder="Ask Money Manager AI anything about your finances..."
+                                            aria-label="Message Money Manager AI"
+                                        ></textarea>
+                                        <div class="ai-input-meta">
+                                            <span class="ai-char-count" id="aiCharCount">0 / 2000</span>
+                                            <button type="submit" class="ai-send-btn" id="aiSendBtn" title="Send message (Enter)" disabled>
+                                                <span>Send</span>
+                                                <span class="ai-send-arrow">↑</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="ai-input-hint">Press <strong>Enter</strong> to send · <strong>Shift + Enter</strong> for a new line</div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
         </main>
+    </div>
+
+    <!-- AI Settings Modal -->
+    <div id="aiSettingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Money Manager AI Settings</h3>
+                <button type="button" class="close-btn" id="closeAiSettingsBtn">×</button>
+            </div>
+            <div class="form-group">
+                <label for="aiModeSelect">Assistant Mode</label>
+                <select id="aiModeSelect">
+                    <option value="auto">Smart Auto (General + Personal Data)</option>
+                    <option value="analyse">Personal Financial Analysis</option>
+                    <option value="general">General Financial Advice</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Backend API Endpoint</label>
+                <input type="text" id="aiEndpointDisplay" readonly>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-primary" id="saveAiSettingsBtn">Done</button>
+            </div>
+        </div>
     </div>
 
     <!-- Modals -->
@@ -499,5 +656,7 @@
     </div>
 
     <script src="script.js"></script>
+    <script src="ai-service.js"></script>
+    <script src="ai-assistant.js"></script>
 </body>
 </html>
